@@ -1,0 +1,1719 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Anamneza Pediatrică</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f4ef;--surface:#fff;--border:#e2ddd6;--accent:#2d6a4f;--accent2:#40916c;
+  --accent-light:#d8f3dc;--text:#1a1a1a;--muted:#7a7169;--faint:#f0ece6;
+  --red:#c0392b;--blue:#1a6fa8;--radius:14px;--shadow:0 2px 12px rgba(0,0,0,.07);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;font-size:16px;min-height:100vh;padding-bottom:44px}
+
+/* HEADER — not sticky */
+.app-header{background:var(--accent);color:white;padding:14px 16px 12px}
+.app-header-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.app-header h1{font-size:1.05rem;font-weight:700;letter-spacing:.02em;font-family:'DM Mono',monospace}
+.reset-btn{flex-shrink:0;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:white;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.06em;padding:6px 12px;border-radius:8px;cursor:pointer;transition:background .15s;white-space:nowrap}
+.reset-btn:active{background:rgba(255,255,255,.28)}
+
+/* SECTION NAV */
+.section-nav{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--border)}
+.section-pills-row{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;width:100%;scrollbar-width:none}
+.section-pills-row::-webkit-scrollbar{display:none}
+.progress-track{height:3px;background:rgba(45,106,79,.12);width:100%;flex-shrink:0}
+.progress-fill{height:100%;background:var(--accent);border-radius:0 2px 2px 0;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.section-pill{flex-shrink:0;padding:5px 12px;border-radius:20px;font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.04em;border:1.5px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .15s;white-space:nowrap}
+.section-pill.active{background:var(--accent);color:white;border-color:var(--accent)}
+.section-pill.done{border-color:var(--accent2);color:var(--accent2);background:var(--accent-light)}
+
+/* MAIN */
+.main{padding:0 14px;max-width:600px;margin:0 auto}
+.section-block{margin-top:18px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;display:none}
+.section-block.active{display:block}
+.section-head{padding:13px 18px 11px;border-bottom:1px solid var(--border);background:var(--faint)}
+.section-head-text h2{font-size:.88rem;font-weight:600}
+.section-head-text p{font-size:.7rem;color:var(--muted);margin-top:2px;font-family:'DM Mono',monospace}
+
+/* QUESTIONS */
+.questions{padding:2px 0}
+.q-item{padding:14px 18px;border-bottom:1px solid var(--border)}
+.q-item:last-child{border-bottom:none}
+.q-item.hidden{display:none}
+.q-label{font-size:.9rem;line-height:1.5;margin-bottom:9px;color:var(--text)}
+.q-label .req{color:var(--red);margin-left:2px}
+
+/* CHOICE BUTTONS — toggleable */
+.choices{display:flex;flex-wrap:wrap;gap:6px}
+.choice-btn{padding:7px 14px;border-radius:30px;border:1.5px solid var(--border);background:var(--faint);color:var(--text);font-family:'Lora',serif;font-size:.86rem;cursor:pointer;transition:all .12s;user-select:none;-webkit-user-select:none}
+.choice-btn:active{transform:scale(.97)}
+.choice-btn.sel{background:var(--accent);color:white;border-color:var(--accent)}
+
+/* TEXT INPUTS */
+.q-input{width:100%;padding:10px 13px;border-radius:10px;border:1.5px solid var(--border);background:var(--faint);font-family:'Lora',serif;font-size:.93rem;color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none}
+.q-input:focus{border-color:var(--accent);background:white}
+.q-input::placeholder{color:var(--muted)}
+
+/* NUM ROW */
+.num-row{display:flex;align-items:center;gap:9px}
+.num-row .q-input{flex:1}
+.num-unit{font-size:.78rem;color:var(--muted);font-family:'DM Mono',monospace;white-space:nowrap}
+
+/* STEPPER */
+.stepper{display:flex;align-items:center;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;width:fit-content}
+.step-btn{width:40px;height:40px;border:none;background:var(--faint);font-size:1.2rem;cursor:pointer;color:var(--accent);font-weight:600;display:flex;align-items:center;justify-content:center}
+.step-btn:active{background:var(--accent-light)}
+.step-val{min-width:42px;text-align:center;font-family:'DM Mono',monospace;font-size:.95rem;font-weight:500;padding:0 4px}
+
+.sub-label{font-size:.77rem;color:var(--muted);margin-bottom:6px;margin-top:10px;font-family:'DM Mono',monospace}
+.q-hint{font-size:.73rem;color:var(--muted);margin-top:4px;font-style:italic}
+
+/* IMC BADGE */
+.imc-badge{display:inline-block;padding:5px 13px;border-radius:8px;font-family:'DM Mono',monospace;font-size:.73rem;margin-top:8px;border:1.5px solid var(--border)}
+.imc-badge.normal{background:#eafaf1;color:var(--accent);border-color:#b7e4c7}
+.imc-badge.supra{background:#fff3e0;color:#a05a00;border-color:#fcd9a0}
+.imc-badge.obez{background:#fdecea;color:#9b1c1c;border-color:#f5c6c4}
+.imc-badge.subp{background:#eff6ff;color:var(--blue);border-color:#bfdbfe}
+
+/* NAV BUTTONS */
+.nav-row{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--border);background:var(--faint)}
+.nav-btn{flex:1;padding:12px;border-radius:10px;border:none;font-family:'DM Mono',monospace;font-size:.73rem;letter-spacing:.06em;cursor:pointer;transition:all .15s;font-weight:500}
+.nav-btn.prev{background:var(--faint);color:var(--muted);border:1.5px solid var(--border)}
+.nav-btn.next{background:var(--accent);color:white}
+.nav-btn.next:active{background:var(--accent2);transform:scale(.98)}
+.nav-btn.finish{background:#1b4d36;color:white}
+
+/* FINAL PANEL */
+.final-panel{margin-top:18px;display:none;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.final-panel.active{display:block}
+.final-head{padding:14px 18px;background:var(--accent);color:white;font-size:.92rem;font-weight:600}
+.final-section{padding:14px 18px;border-bottom:1px solid var(--border)}
+.final-section:last-child{border-bottom:none}
+.final-section h3{font-size:.72rem;font-family:'DM Mono',monospace;color:var(--accent);letter-spacing:.08em;margin-bottom:7px;text-transform:uppercase}
+.final-text{font-size:.9rem;line-height:1.75;font-style:italic;color:var(--text);white-space:pre-wrap}
+
+/* ===== FIXED BOTTOM RESULT BAR ===== */
+:root{ --bar-header:40px; --bar-peek:72px; }
+.bottom-result{
+  position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:white;border-top:2px solid var(--accent2);
+  box-shadow:0 -4px 24px rgba(0,0,0,.18);
+  /* Block page scroll events from passing through the bar */
+  touch-action:none;
+  overscroll-behavior:contain;
+}
+.bottom-result-toggle{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 16px 8px;cursor:grab;
+  background:linear-gradient(135deg,#eafaf1,#f0fff4);
+  user-select:none;-webkit-user-select:none;
+  height:var(--bar-header);
+}
+.bottom-result-toggle:active{ cursor:grabbing; }
+.bottom-result-label{
+  font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:6px;
+}
+.bottom-result-label::before{content:'';width:14px;height:2px;background:var(--accent);border-radius:1px}
+.toggle-arrow{font-size:.75rem;color:var(--accent);font-family:'DM Mono',monospace;pointer-events:none;}
+.bottom-result-body{
+  height:0;
+  overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  transition:height .22s ease;
+}
+.bottom-result-text{
+  font-size:.85rem;line-height:1.7;color:#1a3a2a;
+  font-style:italic;padding:0 16px 14px;
+  white-space:pre-wrap;
+}
+.bottom-sec-label{
+  font-family:'DM Mono',monospace;font-size:.58rem;color:var(--accent);
+  letter-spacing:.1em;text-transform:uppercase;padding:8px 16px 4px;
+  border-top:1px solid #b7e4c7;
+}
+.bottom-sec-label:first-child{border-top:none}
+
+/* COPYRIGHT */
+.copyright{text-align:center;padding:22px 20px 6px;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);line-height:1.8}
+.copyright a{color:var(--accent);text-decoration:none}
+</style>
+</head>
+<body>
+
+<!-- HEADER (not sticky) -->
+<div class="app-header">
+  <div class="app-header-top">
+    <h1>⚕ Anamneza Pediatrică</h1>
+    <button class="reset-btn" onclick="resetAll()">↺ Reset</button>
+  </div>
+</div>
+
+<!-- STICKY SECTION NAV -->
+<div class="section-nav" id="section-nav-wrap">
+  <div class="section-pills-row" id="section-nav" style="padding-bottom:10px;"></div>
+  <div class="progress-track"><div class="progress-fill" id="prog" style="width:0%"></div></div>
+</div>
+
+<div class="main" id="main-content">
+
+<!-- ===== SEC 0: DATE PACIENT + ISTORICUL BOLII ===== -->
+<div class="section-block active" id="sec-0">
+  <div class="section-head">
+    
+    <div class="section-head-text"><h2>Date Pacient & Istoricul Bolii</h2><p>Identificare · motiv prezentare</p></div>
+  </div>
+  <div class="questions">
+
+    <div class="q-item">
+      <div class="q-label">Prenumele copilului</div>
+      <input class="q-input" type="text" placeholder="Prenume..." oninput="setVal('copil_prenume',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Vârsta copilului<span class="req">*</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="num-row" style="flex:1;min-width:110px;">
+          <input class="q-input" type="number" min="0" max="17" placeholder="ani" id="inp-ani" oninput="handleAgeInput('ani',this.value)">
+          <span class="num-unit">ani</span>
+        </div>
+        <div class="num-row" style="flex:1;min-width:110px;">
+          <input class="q-input" type="number" min="0" max="200" placeholder="luni" id="inp-luni" oninput="handleAgeInput('luni',this.value)">
+          <span class="num-unit">luni</span>
+        </div>
+      </div>
+      <div class="q-hint" id="age-group-label"></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Greutatea actuală</div>
+      <div class="num-row">
+        <input class="q-input" type="number" min="1" max="150" step="0.1" placeholder="kg" oninput="setVal('greutate_act',this.value);calcIMC()">
+        <span class="num-unit">kg</span>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Înălțimea actuală</div>
+      <div class="num-row">
+        <input class="q-input" type="number" min="40" max="220" placeholder="cm" oninput="setVal('inaltime_act',this.value);calcIMC()">
+        <span class="num-unit">cm</span>
+      </div>
+      <div id="imc-result"></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Motivul prezentării<span class="req">*</span></div>
+      <input class="q-input" type="text" placeholder="Ex: tuse, febră, vărsături..." oninput="setVal('motiv',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Debut</div>
+      <div class="choices" id="choices-debut">
+        <button class="choice-btn" onclick="toggle1(this,'debut','acut')">Acut</button>
+        <button class="choice-btn" onclick="toggle1(this,'debut','cronic / insidios')">Cronic</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">De cât timp?</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <div class="num-row" style="flex:0 0 auto;">
+          <input class="q-input" type="number" min="0" placeholder="nr." style="width:80px;" oninput="setVal('debut_nr',this.value)">
+        </div>
+        <div class="choices" id="choices-debut_unit">
+          <button class="choice-btn" onclick="toggle1(this,'debut_unit','ore')">Ore</button>
+          <button class="choice-btn" onclick="toggle1(this,'debut_unit','zile')">Zile</button>
+          <button class="choice-btn" onclick="toggle1(this,'debut_unit','săptămâni')">Săpt.</button>
+          <button class="choice-btn" onclick="toggle1(this,'debut_unit','luni')">Luni</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Cunoscut în antecedente cu...</div>
+      <input class="q-input" type="text" placeholder="Ex: astm bronșic, epilepsie, anemie feriprivă..." oninput="setVal('antecedente_cunoscute',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Tratament în ambulator anterior prezentării?</div>
+      <div class="choices" id="choices-trat_ambulator">
+        <button class="choice-btn" onclick="toggle1(this,'trat_ambulator','nu');hideEl('trat-det')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'trat_ambulator','da');showEl('trat-det')">Da</button>
+      </div>
+      <input class="q-input" type="text" placeholder="Medicament, doză..." id="trat-det" style="margin-top:8px;display:none;" oninput="setVal('trat_det_val',this.value)">
+    </div>
+
+  </div>
+  <div class="nav-row"><button class="nav-btn next" onclick="nextSection(0)">Continuă →</button></div>
+</div>
+
+<!-- ===== SEC 1: AHC ===== -->
+<div class="section-block" id="sec-1">
+  <div class="section-head">
+    
+    <div class="section-head-text"><h2>Antecedente Heredo-Colaterale</h2><p>AHC — familie, părinți</p></div>
+  </div>
+  <div class="questions">
+
+    <div class="q-item">
+      <div class="q-label">Vârsta mamei</div>
+      <div class="num-row"><input class="q-input" type="number" min="14" max="60" placeholder="ani" oninput="setVal('mama_varsta',this.value)"><span class="num-unit">ani</span></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Vârsta tatălui</div>
+      <div class="num-row"><input class="q-input" type="number" min="14" max="80" placeholder="ani" oninput="setVal('tata_varsta',this.value)"><span class="num-unit">ani</span></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Starea de sănătate — mamă</div>
+      <div class="choices" id="choices-mama_sanatate">
+        <button class="choice-btn" onclick="toggle1(this,'mama_sanatate','sănătoasă');hideEl('mama_boala')">Sănătoasă</button>
+        <button class="choice-btn" onclick="toggle1(this,'mama_sanatate','boli cronice');showEl('mama_boala')">Boli cronice</button>
+      </div>
+      <input class="q-input" type="text" placeholder="Specificați..." id="mama_boala" style="margin-top:8px;display:none;" oninput="setVal('mama_boala_text',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Starea de sănătate — tată</div>
+      <div class="choices" id="choices-tata_sanatate">
+        <button class="choice-btn" onclick="toggle1(this,'tata_sanatate','sănătos');hideEl('tata_boala')">Sănătos</button>
+        <button class="choice-btn" onclick="toggle1(this,'tata_sanatate','boli cronice');showEl('tata_boala')">Boli cronice</button>
+      </div>
+      <input class="q-input" type="text" placeholder="Specificați..." id="tata_boala" style="margin-top:8px;display:none;" oninput="setVal('tata_boala_text',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Ocupația mamei</div>
+      <input class="q-input" type="text" placeholder="" oninput="setVal('mama_prof',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Ocupația tatălui</div>
+      <input class="q-input" type="text" placeholder="" oninput="setVal('tata_prof',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Studii — mamă</div>
+      <div class="choices" id="choices-mama_studii">
+        <button class="choice-btn" onclick="toggle1(this,'mama_studii','fără studii')">Fără</button>
+        <button class="choice-btn" onclick="toggle1(this,'mama_studii','studii primare')">Primare</button>
+        <button class="choice-btn" onclick="toggle1(this,'mama_studii','studii gimnaziale')">Gimnaziale</button>
+        <button class="choice-btn" onclick="toggle1(this,'mama_studii','studii liceale')">Liceale</button>
+        <button class="choice-btn" onclick="toggle1(this,'mama_studii','studii superioare')">Superioare</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Studii — tată</div>
+      <div class="choices" id="choices-tata_studii">
+        <button class="choice-btn" onclick="toggle1(this,'tata_studii','fără studii')">Fără</button>
+        <button class="choice-btn" onclick="toggle1(this,'tata_studii','studii primare')">Primare</button>
+        <button class="choice-btn" onclick="toggle1(this,'tata_studii','studii gimnaziale')">Gimnaziale</button>
+        <button class="choice-btn" onclick="toggle1(this,'tata_studii','studii liceale')">Liceale</button>
+        <button class="choice-btn" onclick="toggle1(this,'tata_studii','studii superioare')">Superioare</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Număr sarcini (Gestații)</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepChange('gestatie',-1)">−</button>
+        <div class="step-val" id="gestatie-val">1</div>
+        <button class="step-btn" onclick="stepChange('gestatie',1)">+</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Număr nașteri (Partum)</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepChange('nasteri',-1)">−</button>
+        <div class="step-val" id="nasteri-val">1</div>
+        <button class="step-btn" onclick="stepChange('nasteri',1)">+</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Avorturi?</div>
+      <div class="choices" id="choices-avorturi">
+        <button class="choice-btn" onclick="toggle1(this,'avorturi','nu');hideEl('avorturi-cnt')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'avorturi','da');showEl('avorturi-cnt')">Da</button>
+      </div>
+      <div id="avorturi-cnt" style="display:none;margin-top:10px;">
+        <div class="sub-label">Număr avorturi:</div>
+        <div class="stepper">
+          <button class="step-btn" onclick="stepChange('avorturi_nr',-1)">−</button>
+          <div class="step-val" id="avorturi_nr-val">1</div>
+          <button class="step-btn" onclick="stepChange('avorturi_nr',1)">+</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Tipul avortului:</div>
+        <div class="choices" id="choices-avort_tip">
+          <button class="choice-btn" onclick="toggle1(this,'avort_tip','spontan')">Spontan</button>
+          <button class="choice-btn" onclick="toggle1(this,'avort_tip','la cerere')">La cerere</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Vârsta gestațională:</div>
+        <div class="num-row">
+          <input class="q-input" type="number" min="4" max="36" placeholder="săpt." style="max-width:120px;" oninput="setVal('avort_saptamani',this.value)">
+          <span class="num-unit">săptămâni</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Frați / surori?</div>
+      <div class="choices" id="choices-frati">
+        <button class="choice-btn" onclick="toggle1(this,'frati','copil unic')">Copil unic</button>
+        <button class="choice-btn" onclick="toggle1(this,'frati','are frați/surori')">Da</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Boli importante în familie?</div>
+      <div class="q-hint">TBC, diabet, HTA, epilepsie, boli genetice, neoplazii</div>
+      <div class="choices" style="margin-top:8px;" id="choices-boli_familie">
+        <button class="choice-btn" onclick="toggle1(this,'boli_familie','neagă');hideEl('boli_familie_wrap')">Neagă</button>
+        <button class="choice-btn" onclick="toggle1(this,'boli_familie','prezente');showEl('boli_familie_wrap')">Da</button>
+      </div>
+      <div id="boli_familie_wrap" style="display:none;margin-top:8px;">
+        <input class="q-input" type="text" placeholder="Ex: diabet tip 2 la bunicul patern..." oninput="setVal('boli_familie_det',this.value)">
+      </div>
+    </div>
+
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn prev" onclick="prevSection(1)">← Înapoi</button>
+    <button class="nav-btn next" onclick="nextSection(1)">Continuă →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 2: APF ===== -->
+<div class="section-block" id="sec-2">
+  <div class="section-head">
+    
+    <div class="section-head-text"><h2>Antecedente Personale Fiziologice</h2><p>APF — sarcină, naștere, dezvoltare</p></div>
+  </div>
+  <div class="questions">
+
+    <div class="q-item">
+      <div class="q-label">Al câtelea copil este?</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepChange('rang',-1)">−</button>
+        <div class="step-val" id="rang-val">1</div>
+        <button class="step-btn" onclick="stepChange('rang',1)">+</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Sarcina prin FIV?</div>
+      <div class="choices" id="choices-fiv">
+        <button class="choice-btn" onclick="toggle1(this,'fiv','spontan')">Nu, spontan</button>
+        <button class="choice-btn" onclick="toggle1(this,'fiv','prin fertilizare in vitro (FIV)')">Da, FIV</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Sarcina monitorizată?</div>
+      <div class="choices" id="choices-monitorizare">
+        <button class="choice-btn" onclick="toggle1(this,'monitorizare','monitorizată')">Da</button>
+        <button class="choice-btn" onclick="toggle1(this,'monitorizare','nemonitorizată')">Nu</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Complicații în sarcină?</div>
+      <div class="choices" id="choices-comp_sarcina_sel">
+        <button class="choice-btn" onclick="toggle1(this,'comp_sarcina_sel','nu');hideEl('comp_s_det')">Fără</button>
+        <button class="choice-btn" onclick="toggle1(this,'comp_sarcina_sel','da');showEl('comp_s_det')">Da</button>
+      </div>
+      <div id="comp_s_det" style="display:none;margin-top:8px;">
+        <div class="choices">
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','internare pe durata sarcinii')">Internare</button>
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','administrare de antibiotic')">Antibiotic</button>
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','anemie')">Anemie</button>
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','hipertensiune indusă de sarcină')">HTA</button>
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','diabet gestațional')">Diabet gest.</button>
+          <button class="choice-btn" onclick="toggleM(this,'comp_sarcina','amenințare de avort')">Amenințare avort</button>
+        </div>
+        <input class="q-input" type="text" placeholder="Alte complicații..." style="margin-top:8px;" oninput="setVal('comp_sarcina_altele',this.value)">
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Vârsta gestațională la naștere</div>
+      <div class="num-row">
+        <input class="q-input" type="number" min="24" max="44" placeholder="săpt." id="saptamani" oninput="setVal('saptamani_val',this.value);autoCalcGA()">
+        <span class="num-unit">săptămâni</span>
+      </div>
+      <div class="q-hint" id="ga-label"></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Tipul nașterii</div>
+      <div class="choices" id="choices-nastere_tip">
+        <button class="choice-btn" onclick="toggle1(this,'nastere_tip','pe cale naturală')">Naturală</button>
+        <button class="choice-btn" onclick="toggle1(this,'nastere_tip','prin operație cezariană')">Cezariană</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Greutatea la naștere</div>
+      <div class="num-row">
+        <input class="q-input" type="number" min="400" max="6000" placeholder="g" id="greutate" oninput="setVal('greutate_val',this.value);calcSGA()">
+        <span class="num-unit">grame</span>
+      </div>
+      <div class="q-hint" id="sga-label"></div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Scorul Apgar</div>
+      <div class="choices" id="choices-apgar">
+        <button class="choice-btn" onclick="toggle1(this,'apgar','7')">7</button>
+        <button class="choice-btn" onclick="toggle1(this,'apgar','8')">8</button>
+        <button class="choice-btn" onclick="toggle1(this,'apgar','9')">9</button>
+        <button class="choice-btn" onclick="toggle1(this,'apgar','10')">10</button>
+        <button class="choice-btn" onclick="toggle1(this,'apgar','sub 7');showEl('apgar-inp')">Sub 7</button>
+      </div>
+      <input class="q-input" type="number" placeholder="Valoare exactă..." id="apgar-inp" style="margin-top:8px;display:none;" oninput="setVal('apgar',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Zile în maternitate</div>
+      <div class="num-row">
+        <input class="q-input" type="number" min="1" max="90" placeholder="zile" oninput="setVal('zile_mat',this.value)">
+        <span class="num-unit">zile</span>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Icter neonatal?</div>
+      <div class="choices" id="choices-icter">
+        <button class="choice-btn" onclick="toggle1(this,'icter','fără icter neonatal')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'icter','icter fiziologic')">Fiziologic</button>
+        <button class="choice-btn" onclick="toggle1(this,'icter','icter patologic, tratat prin fototerapie')">Patologic</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Alimentație</div>
+      <div class="choices" id="choices-alimentatie">
+        <button class="choice-btn" onclick="toggle1(this,'alimentatie','naturală');showEl('alaptat-dur');hideEl('formula-dur')">Alăptat</button>
+        <button class="choice-btn" onclick="toggle1(this,'alimentatie','cu formulă de lapte');hideEl('alaptat-dur');showEl('formula-dur')">Formulă</button>
+        <button class="choice-btn" onclick="toggle1(this,'alimentatie','mixtă');showEl('alaptat-dur');showEl('formula-dur')">Mixt</button>
+      </div>
+      <div id="alaptat-dur" style="display:none;margin-top:10px;">
+        <div class="sub-label">Durata alăptării:</div>
+        <div class="choices" id="choices-alaptat_durata">
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','sub 1 lună')">Sub 1 lună</button>
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','1–3 luni')">1–3 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','3–6 luni')">3–6 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','6–12 luni')">6–12 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','peste 12 luni')">Peste 12 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'alaptat_durata','continuă')">Continuă</button>
+        </div>
+      </div>
+      <div id="formula-dur" style="display:none;margin-top:10px;">
+        <div class="sub-label">Tipul formulei (opțional):</div>
+        <input class="q-input" type="text" placeholder="Ex: Aptamil 1, NAN..." oninput="setVal('formula_tip',this.value)">
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Diversificarea alimentației</div>
+      <div class="choices" id="choices-diversif_sel">
+        <button class="choice-btn" onclick="toggle1(this,'diversif_sel','nu');hideEl('diversif-det')">Nu a început</button>
+        <button class="choice-btn" onclick="toggle1(this,'diversif_sel','da');showEl('diversif-det')">Da</button>
+      </div>
+      <div id="diversif-det" style="display:none;margin-top:10px;">
+        <div class="sub-label">La ce vârstă?</div>
+        <div class="choices" id="choices-diversif_varsta">
+          <button class="choice-btn" onclick="toggle1(this,'diversif_varsta','la 4 luni')">4 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_varsta','la 5 luni')">5 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_varsta','la 6 luni')">6 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_varsta','la 7 luni')">7 luni</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_varsta','după 7 luni')">Peste 7 luni</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Primul aliment:</div>
+        <div class="choices" id="choices-diversif_prim">
+          <button class="choice-btn" onclick="toggle1(this,'diversif_prim','piure de legume')">Legume</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_prim','fructe pasate')">Fructe</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_prim','cereale fără gluten')">Cereale</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_prim','carne pasată')">Carne</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Calitate:</div>
+        <div class="choices" id="choices-diversif_cal">
+          <button class="choice-btn" onclick="toggle1(this,'diversif_cal','corectă, conform ghidurilor')">Corectă</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_cal','incompletă')">Incompletă</button>
+          <button class="choice-btn" onclick="toggle1(this,'diversif_cal','incorectă')">Incorectă</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Profilaxie vitamina D?</div>
+      <div class="choices" id="choices-vit_d">
+        <button class="choice-btn" onclick="toggle1(this,'vit_d','în curs de efectuare')">Da, în curs</button>
+        <button class="choice-btn" onclick="toggle1(this,'vit_d','efectuată')">Efectuată</button>
+        <button class="choice-btn" onclick="toggle1(this,'vit_d','nu')">Nu</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Profilaxia anemiei feriprive?</div>
+      <div class="q-hint">Fier: prematuri de la 2 săpt., la termen de la 4–6 luni (1 mg/kg/zi)</div>
+      <div class="choices" style="margin-top:8px;" id="choices-profilaxie_anemie">
+        <button class="choice-btn" onclick="toggle1(this,'profilaxie_anemie','în curs de efectuare')">Da, în curs</button>
+        <button class="choice-btn" onclick="toggle1(this,'profilaxie_anemie','efectuată')">Efectuată</button>
+        <button class="choice-btn" onclick="toggle1(this,'profilaxie_anemie','nu se efectuează')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'profilaxie_anemie','neindicată la această vârstă')">N/A</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Vaccinat conform schemei naționale?</div>
+      <div class="choices" id="choices-vaccinat">
+        <button class="choice-btn" onclick="toggle1(this,'vaccinat','vaccinat conform schemei Ministerului Sănătății')">Da</button>
+        <button class="choice-btn" onclick="toggle1(this,'vaccinat','vaccinat incomplet')">Incomplet</button>
+        <button class="choice-btn" onclick="toggle1(this,'vaccinat','nevaccinat')">Nu</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Prima erupție dentară</div>
+      <div class="choices" id="choices-dent_sel">
+        <button class="choice-btn" onclick="toggle1(this,'dent_sel','fără dentiție');hideEl('dent-varsta-wrap')">Fără dentiție</button>
+        <button class="choice-btn" onclick="toggle1(this,'dent_sel','aparută');showEl('dent-varsta-wrap')">A apărut</button>
+      </div>
+      <div id="dent-varsta-wrap" style="display:none;margin-top:10px;">
+        <div class="sub-label">La ce vârstă (luni)?</div>
+        <div class="num-row">
+          <input class="q-input" type="number" min="3" max="24" placeholder="luni" style="max-width:120px;" oninput="setVal('dent_varsta',this.value);showDentHint(this.value)">
+          <span class="num-unit">luni</span>
+        </div>
+        <div class="q-hint" id="dent-hint"></div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Dezvoltare psiho-motorie</div>
+      <div class="choices" id="choices-dezv_general">
+        <button class="choice-btn" onclick="toggle1(this,'dezv_general','adecvată pe etape de vârstă');showEl('dezv-etape')">Adecvată</button>
+        <button class="choice-btn" onclick="toggle1(this,'dezv_general','cu întârziere');showEl('dezv-etape')">Întârziată</button>
+      </div>
+      <div id="dezv-etape" style="display:none;margin-top:12px;">
+        <div class="sub-label">A ținut capul (normal ≈ 2–3 luni):</div>
+        <div class="num-row"><input class="q-input" type="number" min="1" max="12" placeholder="luni" style="max-width:100px;" oninput="setVal('dezv_cap',this.value)"><span class="num-unit">luni</span></div>
+        <div class="sub-label" style="margin-top:8px;">A stat în șezut (normal ≈ 6–8 luni):</div>
+        <div class="num-row"><input class="q-input" type="number" min="3" max="18" placeholder="luni" style="max-width:100px;" oninput="setVal('dezv_sezut',this.value)"><span class="num-unit">luni</span></div>
+        <div class="sub-label" style="margin-top:8px;">A mers (normal ≈ 12–15 luni):</div>
+        <div class="num-row"><input class="q-input" type="number" min="6" max="30" placeholder="luni" style="max-width:100px;" oninput="setVal('dezv_mers',this.value)"><span class="num-unit">luni</span></div>
+        <div class="sub-label" style="margin-top:8px;">Primele cuvinte (normal ≈ 11–13 luni):</div>
+        <div class="num-row"><input class="q-input" type="number" min="6" max="36" placeholder="luni" style="max-width:100px;" oninput="setVal('dezv_cuvinte',this.value)"><span class="num-unit">luni</span></div>
+      </div>
+    </div>
+
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn prev" onclick="prevSection(2)">← Înapoi</button>
+    <button class="nav-btn next" onclick="nextSection(2)">Continuă →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 3: APP ===== -->
+<div class="section-block" id="sec-3">
+  <div class="section-head">
+    
+    <div class="section-head-text"><h2>Antecedente Personale Patologice</h2><p>APP — boli, alergii, internări</p></div>
+  </div>
+  <div class="questions">
+
+    <div class="q-item">
+      <div class="q-label">Alergii cunoscute?</div>
+      <div class="choices" id="choices-alergii">
+        <button class="choice-btn" onclick="toggle1(this,'alergii','nu prezintă alergii cunoscute');hideEl('alergii-det')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'alergii','alergic');showEl('alergii-det')">Da</button>
+      </div>
+      <input class="q-input" type="text" placeholder="La ce? (medicament, aliment, alergen...)" id="alergii-det" style="margin-top:8px;display:none;" oninput="setVal('alergii_det',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Internări anterioare?</div>
+      <div class="choices" id="choices-internari">
+        <button class="choice-btn" onclick="toggle1(this,'internari','nu a mai fost internat anterior');hideEl('internari-det')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'internari','internat anterior');showEl('internari-det')">Da</button>
+      </div>
+      <input class="q-input" type="text" placeholder="Motivul, vârsta, secția..." id="internari-det" style="margin-top:8px;display:none;" oninput="setVal('internari_det',this.value)">
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Boli eruptive în antecedente?</div>
+      <div class="choices" id="choices-boli_eruptive">
+        <button class="choice-btn" onclick="toggle1(this,'boli_eruptive','neagă boli eruptive');hideEl('boli-er-list')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'boli_eruptive','da');showEl('boli-er-list')">Da</button>
+      </div>
+      <div id="boli-er-list" style="display:none;margin-top:8px;">
+        <div class="choices">
+          <button class="choice-btn" onclick="toggleM(this,'boli_er_tag','varicelă')">Varicelă</button>
+          <button class="choice-btn" onclick="toggleM(this,'boli_er_tag','rujeolă')">Rujeolă</button>
+          <button class="choice-btn" onclick="toggleM(this,'boli_er_tag','rubeolă')">Rubeolă</button>
+          <button class="choice-btn" onclick="toggleM(this,'boli_er_tag','scarlatină')">Scarlatină</button>
+          <button class="choice-btn" onclick="toggleM(this,'boli_er_tag','rozeolă infantum')">Rozeolă</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Infecții respiratorii frecvente?</div>
+      <div class="choices" id="choices-inf_resp">
+        <button class="choice-btn" onclick="toggle1(this,'inf_resp','fără infecții respiratorii frecvente în antecedente')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'inf_resp','infecții respiratorii recurente în antecedente')">Da</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Alte boli / tratamente prelungite?</div>
+      <div class="choices" id="choices-app_general">
+        <button class="choice-btn" onclick="toggle1(this,'app_general','neagă antecedente patologice semnificative');hideEl('app-det')">Neagă</button>
+        <button class="choice-btn" onclick="toggle1(this,'app_general','prezente');showEl('app-det')">Da</button>
+      </div>
+      <input class="q-input" type="text" placeholder="Detalii..." id="app-det" style="margin-top:8px;display:none;" oninput="setVal('app_det',this.value)">
+    </div>
+
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn prev" onclick="prevSection(3)">← Înapoi</button>
+    <button class="nav-btn next" onclick="nextSection(3)">Continuă →</button>
+  </div>
+</div>
+
+<!-- ===== SEC 4: CVM ===== -->
+<div class="section-block" id="sec-4">
+  <div class="section-head">
+    
+    <div class="section-head-text"><h2>Condiții de Viață și Mediu</h2><p>CVM — locuință, igienă, colectivitate</p></div>
+  </div>
+  <div class="questions">
+
+    <div class="q-item">
+      <div class="q-label">Tipul locuinței</div>
+      <div class="choices" id="choices-locuinta_tip">
+        <button class="choice-btn" onclick="toggle1(this,'locuinta_tip','apartament la bloc')">Bloc / apartament</button>
+        <button class="choice-btn" onclick="toggle1(this,'locuinta_tip','casă')">Casă</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Mediu</div>
+      <div class="choices" id="choices-urban_rural">
+        <button class="choice-btn" onclick="toggle1(this,'urban_rural','urban')">Urban</button>
+        <button class="choice-btn" onclick="toggle1(this,'urban_rural','rural')">Rural</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Câte persoane locuiesc împreună?</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepChange('nr_persoane',-1)">−</button>
+        <div class="step-val" id="nr_persoane-val">3</div>
+        <button class="step-btn" onclick="stepChange('nr_persoane',1)">+</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Câte camere?</div>
+      <div class="stepper">
+        <button class="step-btn" onclick="stepChange('nr_camere',-1)">−</button>
+        <div class="step-val" id="nr_camere-val">2</div>
+        <button class="step-btn" onclick="stepChange('nr_camere',1)">+</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Sistem de încălzire</div>
+      <div class="choices" id="choices-incalzire">
+        <button class="choice-btn" onclick="toggle1(this,'incalzire','centrală termică de bloc')">CT bloc</button>
+        <button class="choice-btn" onclick="toggle1(this,'incalzire','centrală proprie pe gaz')">CT gaz</button>
+        <button class="choice-btn" onclick="toggle1(this,'incalzire','sobe pe lemne')">Sobe</button>
+        <button class="choice-btn" onclick="toggle1(this,'incalzire','electric')">Electric</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Sursa de apă potabilă</div>
+      <div class="choices" id="choices-apa">
+        <button class="choice-btn" onclick="toggle1(this,'apa','din rețea')">Rețea</button>
+        <button class="choice-btn" onclick="toggle1(this,'apa','din fântână')">Fântână</button>
+        <button class="choice-btn" onclick="toggle1(this,'apa','îmbuteliată')">Îmbuteliată</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Formula preparată cu apă îmbuteliată?</div>
+      <div class="choices" id="choices-apa_formula">
+        <button class="choice-btn" onclick="toggle1(this,'apa_formula','da, cu apă îmbuteliată')">Da</button>
+        <button class="choice-btn" onclick="toggle1(this,'apa_formula','nu, cu apă de la robinet')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'apa_formula','nerelevant')">N/A</button>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Animale de companie în locuință?</div>
+      <div class="choices" id="choices-animale">
+        <button class="choice-btn" onclick="toggle1(this,'animale','nu există animale în locuință');hideEl('animale-det')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'animale','da');showEl('animale-det')">Da</button>
+      </div>
+      <div id="animale-det" style="display:none;margin-top:8px;">
+        <input class="q-input" type="text" placeholder="Ce animal?" oninput="setVal('animale_tip',this.value)">
+        <div class="choices" style="margin-top:8px;" id="choices-animale_dep">
+          <button class="choice-btn" onclick="toggle1(this,'animale_dep','deparazitate și vaccinate')">Deparazitate ✓</button>
+          <button class="choice-btn" onclick="toggle1(this,'animale_dep','nedeparazitate')">Nedeparazitate</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Fumători în locuință?</div>
+      <div class="choices" id="choices-fumatori">
+        <button class="choice-btn" onclick="toggle1(this,'fumatori','nu există fumători în locuință');hideEl('fumatori-cine')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'fumatori','da');showEl('fumatori-cine')">Da</button>
+      </div>
+      <div id="fumatori-cine" style="display:none;margin-top:8px;">
+        <div class="choices">
+          <button class="choice-btn" onclick="toggleM(this,'fumatori_tag','mama fumătoare')">Mama</button>
+          <button class="choice-btn" onclick="toggleM(this,'fumatori_tag','tatăl fumător')">Tatăl</button>
+          <button class="choice-btn" onclick="toggleM(this,'fumatori_tag','alt membru al familiei fumător')">Alt membru</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="q-item">
+      <div class="q-label">Integrat în colectivitate?</div>
+      <div class="choices" id="choices-colectivitate">
+        <button class="choice-btn" onclick="toggle1(this,'colectivitate','nu este integrat în colectivitate');hideEl('col-adapt')">Nu</button>
+        <button class="choice-btn" onclick="toggle1(this,'colectivitate','frecventează creșa');showEl('col-adapt')">Creșă</button>
+        <button class="choice-btn" onclick="toggle1(this,'colectivitate','frecventează grădinița');showEl('col-adapt')">Grădiniță</button>
+        <button class="choice-btn" onclick="toggle1(this,'colectivitate','frecventează școala');showEl('col-adapt')">Școală</button>
+      </div>
+      <div id="col-adapt" style="display:none;margin-top:10px;">
+        <div class="sub-label">Adaptare:</div>
+        <div class="choices" id="choices-adaptare">
+          <button class="choice-btn" onclick="toggle1(this,'adaptare','cu adaptare bună')">Bună</button>
+          <button class="choice-btn" onclick="toggle1(this,'adaptare','cu adaptare dificilă')">Dificilă</button>
+          <button class="choice-btn" onclick="toggle1(this,'adaptare','refuză colectivitatea')">Refuză</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Îi place la grădiniță / școală?</div>
+        <div class="choices" id="choices-place_scoala">
+          <button class="choice-btn" onclick="toggle1(this,'place_scoala','îi place')">Da</button>
+          <button class="choice-btn" onclick="toggle1(this,'place_scoala','nu îi place')">Nu</button>
+        </div>
+        <div class="sub-label" style="margin-top:10px;">Are prieteni?</div>
+        <div class="choices" id="choices-prieteni">
+          <button class="choice-btn" onclick="toggle1(this,'prieteni','cu relații sociale bune, are prieteni')">Da</button>
+          <button class="choice-btn" onclick="toggle1(this,'prieteni','cu dificultăți de relaționare')">Dificultăți</button>
+          <button class="choice-btn" onclick="toggle1(this,'prieteni','izolat social')">Izolat</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn prev" onclick="prevSection(4)">← Înapoi</button>
+    <button class="nav-btn finish" onclick="showFinal()">✓ Finalizează anamneza</button>
+  </div>
+</div>
+
+<!-- FINAL PANEL -->
+<div class="final-panel" id="final-panel">
+  <div class="final-head">📄 Foaie de Observație — Anamneza Completă</div>
+  <div class="final-section" id="final-patient-section" style="background:var(--faint)">
+    <h3>Date Pacient</h3>
+    <div class="final-text" id="final-patient" style="font-style:normal;font-size:.88rem;color:var(--text)"></div>
+  </div>
+  <div class="final-section"><h3>Istoricul Bolii</h3><div class="final-text" id="final-hb"></div></div>
+  <div class="final-section"><h3>Antecedente Heredo-Colaterale (AHC)</h3><div class="final-text" id="final-ahc"></div></div>
+  <div class="final-section"><h3>Antecedente Personale Fiziologice (APF)</h3><div class="final-text" id="final-apf"></div></div>
+  <div class="final-section"><h3>Antecedente Personale Patologice (APP)</h3><div class="final-text" id="final-app"></div></div>
+  <div class="final-section"><h3>Condiții de Viață și Mediu (CVM)</h3><div class="final-text" id="final-cvm"></div></div>
+</div>
+
+<div class="copyright">
+  Copyright &copy; 2026 BOANSKA / GitHub<br>
+  Toate drepturile rezervate.
+</div>
+
+</div><!-- /main -->
+
+<!-- ===== FIXED BOTTOM RESULT BAR ===== -->
+<div class="bottom-result" id="bottom-result">
+  <div class="bottom-result-toggle" id="bottom-toggle">
+    <div class="bottom-result-label">Foaie de observație</div>
+    <span class="toggle-arrow" id="toggle-arrow">▼</span>
+  </div>
+  <div class="bottom-result-body" id="bottom-body">
+    <div id="bottom-content"></div>
+  </div>
+</div>
+
+<script>
+// ============= STATE =============
+const vals = {}, tags = {};
+const steppers = {gestatie:1,nasteri:1,avorturi_nr:1,rang:1,nr_persoane:3,nr_camere:2};
+let curSec = 0;
+const SECS = ['Pacient','AHC','APF','APP','CVM'];
+
+// ============= STEPPER =============
+function stepChange(k,d){
+  const min = ['nr_persoane','nr_camere'].includes(k) ? 1 : 0;
+  steppers[k] = Math.max(min,(steppers[k]||0)+d);
+  document.getElementById(k+'-val').textContent = steppers[k];
+  // Mark AHC/APF as touched when user interacts with steppers
+  if(['gestatie','nasteri','avorturi_nr'].includes(k)) vals.gestatie_touched = true;
+  if(k==='rang') vals.rang_touched = true;
+  render(); saveState();
+}
+
+// ============= SINGLE SELECT (toggle off if same) =============
+function toggle1(btn, k, v){
+  const grp = btn.closest('.choices');
+  const wasSel = btn.classList.contains('sel');
+  grp.querySelectorAll('.choice-btn').forEach(b=>b.classList.remove('sel'));
+  if(!wasSel){
+    btn.classList.add('sel');
+    vals[k] = v;
+  } else {
+    delete vals[k];
+  }
+  render(); saveState();
+}
+
+// ============= MULTI SELECT =============
+function toggleM(btn, k, v){
+  if(!tags[k]) tags[k]=[];
+  btn.classList.toggle('sel');
+  if(btn.classList.contains('sel')){
+    if(!tags[k].includes(v)) tags[k].push(v);
+  } else {
+    tags[k] = tags[k].filter(x=>x!==v);
+  }
+  render(); saveState();
+}
+
+function setVal(k,v){ vals[k]=v; render(); saveState(); }
+function ts(k){ return tags[k]&&tags[k].length ? tags[k].join(', ') : ''; }
+function vv(k,fb=''){ return vals[k]||fb; }
+function showEl(id){ const e=document.getElementById(id); if(e){e.style.display='';e.classList.remove('hidden');} }
+function hideEl(id){ const e=document.getElementById(id); if(e) e.style.display='none'; }
+function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : ''; }
+
+// ============= AGE INPUT with auto-conversion =============
+function handleAgeInput(field, rawVal){
+  let v = parseInt(rawVal)||0;
+  if(field==='luni' && v>=12){
+    // auto-convert: split into years + remainder months
+    const extraYears = Math.floor(v/12);
+    const remMonths  = v % 12;
+    const currentYears = parseInt(vals.copil_ani)||0;
+    const totalYears = currentYears + extraYears;
+    vals.copil_ani  = totalYears;
+    vals.copil_luni = remMonths;
+    // update inputs visually
+    document.getElementById('inp-ani').value  = totalYears;
+    document.getElementById('inp-luni').value = remMonths;
+  } else {
+    vals[field==='ani'?'copil_ani':'copil_luni'] = v;
+  }
+  calcIMC(); detectAgeGroup(); render(); saveState();
+}
+function detectAgeGroup(){
+  const ani=parseInt(vals.copil_ani)||0, luni=parseInt(vals.copil_luni)||0, tot=ani*12+luni;
+  const el=document.getElementById('age-group-label');
+  if(!tot&&!ani){el.textContent='';return;}
+  if(tot===0) el.textContent='Nou-născut (0–28 zile)';
+  else if(tot<12) el.textContent=`Sugar (${tot} ${tot===1?'lună':'luni'})`;
+  else if(ani<3) el.textContent=`Copil mic (${ani} ani${luni?' și '+luni+' luni':''})`;
+  else if(ani<6) el.textContent=`Preșcolar (${ani} ani)`;
+  else if(ani<10) el.textContent=`Școlar mic (${ani} ani)`;
+  else if(ani<14) el.textContent=`Școlar mare (${ani} ani)`;
+  else el.textContent=`Adolescent (${ani} ani)`;
+}
+
+function calcIMC(){
+  const g=parseFloat(vals.greutate_act), h=parseFloat(vals.inaltime_act);
+  const el=document.getElementById('imc-result');
+  if(!g||!h||h<40){el.innerHTML='';return;}
+  const imc=g/((h/100)**2);
+  const ani=parseInt(vals.copil_ani)||0;
+  let cls,label,interp='';
+  if(ani>=2&&ani<18){
+    const p5=ani<5?13.5:(ani<10?14:16);
+    const p85=ani<5?17:(ani<10?18.5:22);
+    const p95=ani<5?18.5:(ani<10?21:25);
+    if(imc<p5){cls='subp';label='Subponderal';interp='sub percentila 5';}
+    else if(imc<p85){cls='normal';label='Normoponderal';interp='percentila 5–85';}
+    else if(imc<p95){cls='supra';label='Supraponderal';interp='percentila 85–95';}
+    else{cls='obez';label='Obezitate';interp='peste percentila 95';}
+  } else if(ani<2){
+    cls='normal';label='Sugar';interp='IMC orientativ';
+  } else {
+    if(imc<18.5){cls='subp';label='Subponderal';}
+    else if(imc<25){cls='normal';label='Normoponderal';}
+    else if(imc<30){cls='supra';label='Supraponderal';}
+    else{cls='obez';label='Obezitate';}
+  }
+  el.innerHTML=`<div class="imc-badge ${cls}">IMC ${imc.toFixed(1)} kg/m² — ${label}${interp?' ('+interp+')':''}</div>`;
+}
+
+function autoCalcGA(){
+  const w=parseInt(document.getElementById('saptamani').value);
+  const el=document.getElementById('ga-label');
+  if(!w){el.textContent='';return;}
+  if(w<28)el.textContent='⚠ Prematur extrem (<28 săpt.)';
+  else if(w<32)el.textContent='⚠ Prematur sever (28–32 săpt.)';
+  else if(w<37)el.textContent='⚠ Prematur (32–37 săpt.)';
+  else if(w<=41)el.textContent='✓ La termen (37–41 săpt.)';
+  else el.textContent='⚠ Post-termen (>41 săpt.)';
+}
+
+function calcSGA(){
+  const g=parseInt(document.getElementById('greutate').value);
+  const w=parseInt(document.getElementById('saptamani').value)||40;
+  const el=document.getElementById('sga-label');
+  if(!g){el.textContent='';return;}
+  const sga=w>=37?2500:(w>=35?2000:1500);
+  const lga=w>=37?4000:(w>=35?3200:2600);
+  if(g<sga)el.textContent='⚠ Small for gestational age (SGA)';
+  else if(g>lga)el.textContent='⚠ Large for gestational age (LGA)';
+  else el.textContent='✓ Greutate adecvată vârstei gestaționale (AGA)';
+  render();
+}
+
+function showDentHint(val){
+  const m=parseInt(val), el=document.getElementById('dent-hint');
+  if(!m){el.textContent='';return;}
+  if(m<6)el.textContent='⚠ Erupție precoce (sub 6 luni)';
+  else if(m<=12)el.textContent='✓ Normal (6–12 luni)';
+  else el.textContent='⚠ Erupție tardivă (peste 12 luni)';
+}
+
+// ============= TEXT HELPERS =============
+function ageStr(){
+  const ani=parseInt(vals.copil_ani)||0, luni=parseInt(vals.copil_luni)||0;
+  if(!ani&&!luni) return '';
+  if(!ani) return `${luni} ${luni===1?'lună':'luni'}`;
+  if(!luni) return `${ani} ${ani===1?'an':'ani'}`;
+  return `${ani} ${ani===1?'an':'ani'} și ${luni} ${luni===1?'lună':'luni'}`;
+}
+function ageGroup(){
+  const ani=parseInt(vals.copil_ani)||0, luni=parseInt(vals.copil_luni)||0, tot=ani*12+luni;
+  if(tot===0) return 'nou-născut';
+  if(tot<12) return 'sugar';
+  if(ani<3) return 'copil mic';
+  if(ani<6) return 'preșcolar';
+  return 'copil';
+}
+
+// ============= GENERATORS =============
+// Patient identification line (shown separately above HB in final panel)
+function genPatient(){
+  const prenume=vv('copil_prenume'), ag=ageStr(), grup=ageGroup();
+  const g=parseFloat(vals.greutate_act), h=parseFloat(vals.inaltime_act);
+  let parts=[];
+  const subiect = prenume ? prenume : cap(grup);
+  let line = subiect;
+  if(ag) line += ` în vârstă de ${ag}`;
+  parts.push(line);
+  if(g) parts.push(`${g} kg`);
+  if(h){
+    let hstr=`${h} cm`;
+    if(g){
+      const imc=g/((h/100)**2);
+      const ani=parseInt(vals.copil_ani)||0;
+      let label='';
+      if(ani>=2&&ani<18){
+        const p5=ani<5?13.5:(ani<10?14:16);
+        const p85=ani<5?17:(ani<10?18.5:22);
+        const p95=ani<5?18.5:(ani<10?21:25);
+        if(imc<p5) label='subponderal';
+        else if(imc<p85) label='normoponderal';
+        else if(imc<p95) label='supraponderal';
+        else label='obezitate';
+      } else if(ani>=18){
+        if(imc<18.5) label='subponderal';
+        else if(imc<25) label='normoponderal';
+        else if(imc<30) label='supraponderal';
+        else label='obezitate';
+      }
+      hstr+=`, IMC ${imc.toFixed(1)} kg/m²${label?' ('+label+')':''}`;
+    }
+    parts.push(hstr);
+  }
+  return parts.join(', ');
+}
+
+function genHB(){
+  const prenume=vv('copil_prenume'), ag=ageStr(), grup=ageGroup();
+  const motiv=vv('motiv'), debut=vv('debut'), debut_nr=vv('debut_nr'), debut_unit=vv('debut_unit');
+  const antec=vv('antecedente_cunoscute'), trat=vv('trat_ambulator'), trat_det=vv('trat_det_val');
+
+  // If prenume is already shown in patient ID line, don't repeat it — use category noun
+  const subiect = grup==='nou-născut' ? 'Nou-născut' : cap(grup);
+  let txt = subiect;
+  if(ag) txt += ` în vârstă de ${ag}`;
+  txt += ',';
+  if(antec && antec.trim()) txt += ` cunoscut în antecedente cu ${antec},`;
+  if(motiv) txt += ` se prezintă pentru ${motiv}`;
+  if(debut){
+    txt += `, cu debut ${debut}`;
+    if(debut_nr && debut_unit) txt += ` în urmă cu ${debut_nr} ${debut_unit}`;
+  }
+  txt += '.';
+  if(trat==='da' && trat_det) txt += `\nPentru care i s-a administrat tratament în ambulator cu ${trat_det}.`;
+  else if(trat==='nu') txt += '\nNu a primit tratament anterior prezentării.';
+  // Return empty if nothing meaningful was filled
+  const hasHB = motiv||debut||antec||trat;
+  return hasHB ? txt : '';
+}
+
+function genAHC(){
+  const mv=vv('mama_varsta'), tv=vv('tata_varsta');
+  const ms=vv('mama_sanatate'), ts2=vv('tata_sanatate');
+  const mb=vv('mama_boala_text'), tb=vv('tata_boala_text');
+  const mst=vv('mama_studii'), tst=vv('tata_studii');
+  const mpr=vv('mama_prof'), tpr=vv('tata_prof');
+  const gest=steppers.gestatie, part=steppers.nasteri;
+  const av=vv('avorturi'), av_nr=av==='da'?steppers.avorturi_nr:0;
+  const av_tip=vv('avort_tip'), av_sapt=vv('avort_saptamani');
+  const frati=vv('frati'), bf=vv('boli_familie'), bfd=vv('boli_familie_det');
+
+  // Only render if user has touched at least one AHC field
+  const hasData = mv||tv||ms||ts2||mst||tst||mpr||tpr||av||frati||bf
+                  || vals.gestatie_touched || vals.nasteri_touched;
+  if(!hasData) return '';
+
+  let txt='Mama';
+  if(mv) txt+=` în vârstă de ${mv} ani`;
+  if(ms==='sănătoasă') txt+=', sănătoasă';
+  else if(ms==='boli cronice') txt+=`, cu ${mb||'boli cronice'}`;
+  if(mst) txt+=`, ${mst}`;
+  if(mpr) txt+=`, ${mpr}`;
+  txt+='.\nTatăl';
+  if(tv) txt+=` în vârstă de ${tv} ani`;
+  if(ts2==='sănătos') txt+=', sănătos';
+  else if(ts2==='boli cronice') txt+=`, cu ${tb||'boli cronice'}`;
+  if(tst) txt+=`, ${tst}`;
+  if(tpr) txt+=`, ${tpr}`;
+  txt+='.';
+  txt+=`\nGesta ${gest}, Para ${part}`;
+  if(av==='da' && av_nr>0){
+    txt+=`, avorturi ${av_nr}`;
+    if(av_tip) txt+=` (${av_tip})`;
+    if(av_sapt) txt+=` la ${av_sapt} săptămâni vârstă gestațională`;
+  }
+  txt+='.';
+  if(frati==='copil unic') txt+='\nCopil unic.';
+  else if(frati==='are frați/surori') txt+='\nMai are frați/surori.';
+  if(bf==='neagă') txt+='\nAHC — neagă afecțiuni heredocolaterale semnificative (TBC, diabet, epilepsie, HTA, neoplazii).';
+  else if(bf==='prezente') txt+=`\nAHC — ${bfd||'afecțiuni prezente în familie'}.`;
+  return txt;
+}
+
+function genAPF(){
+  const rang=steppers.rang, fiv=vv('fiv'), mon=vv('monitorizare');
+  const csel=vv('comp_sarcina_sel'), ctags=ts('comp_sarcina'), calt=vv('comp_sarcina_altele');
+  const sapt=vv('saptamani_val'), tip=vv('nastere_tip'), gr=vv('greutate_val');
+  const apgar=vv('apgar'), zile=vv('zile_mat'), icter=vv('icter');
+  const alim=vv('alimentatie'), ald=vv('alaptat_durata'), ftp=vv('formula_tip');
+  const dsel=vv('diversif_sel'), dv=vv('diversif_varsta'), dp=vv('diversif_prim'), dc=vv('diversif_cal');
+  const vitd=vv('vit_d'), anem=vv('profilaxie_anemie'), vacc=vv('vaccinat');
+  const dentsel=vv('dent_sel'), dentv=vv('dent_varsta');
+  const dezv=vv('dezv_general'), dcap=vv('dezv_cap'), dsez=vv('dezv_sezut'), dmers=vv('dezv_mers'), dcuv=vv('dezv_cuvinte');
+
+  // Only render if user has touched at least one APF field
+  const hasAPF = fiv||mon||csel||sapt||tip||gr||apgar||zile||icter||alim||vitd||anem||vacc||dentsel||dezv
+                 || vals.rang_touched;
+  if(!hasAPF) return '';
+
+  const g_int=parseInt(gr), w_int=parseInt(sapt)||40;
+  const sga_t=w_int>=37?2500:(w_int>=35?2000:1500), lga_t=w_int>=37?4000:(w_int>=35?3200:2600);
+  let sgaLabel='';
+  if(g_int){
+    if(g_int<sga_t) sgaLabel=' = small for gestational age (SGA)';
+    else if(g_int>lga_t) sgaLabel=' = large for gestational age (LGA)';
+    else sgaLabel=' = greutate adecvată vârstei gestaționale (AGA)';
+  }
+
+  let txt=`Copil rang ${rang}`;
+  // FIV — fix: valoarea e "spontan" sau "prin fertilizare in vitro (FIV)"
+  if(fiv==='spontan') txt+=', provenit din sarcină obținută spontan';
+  else if(fiv==='prin fertilizare in vitro (FIV)') txt+=', provenit din sarcină obținută prin fertilizare in vitro (FIV)';
+  if(mon) txt+=`, sarcină ${mon}`;
+  if(csel==='da'){
+    let d=[];
+    if(ctags) d.push(ctags);
+    if(calt) d.push(calt);
+    if(d.length) txt+=` (${d.join('; ')})`;
+  } else if(csel==='nu') txt+=', fără complicații în sarcină';
+  txt+='.';
+
+  let np=[];
+  if(tip) np.push(`Născut ${tip}`);
+  if(sapt) np.push(`vârstă gestațională ${sapt} săptămâni`);
+  if(gr){
+    const kg = (g_int/1000).toFixed(g_int%1000===0?1:2).replace(/\.?0+$/,'');
+    np.push(`${gr} g (${kg} kg)${sgaLabel}`);
+  }
+  if(apgar) np.push(`S.A. ${apgar}`);
+  if(zile) np.push(`externat la ${zile} zile de viață`);
+  if(np.length) txt+='\n'+np.join(', ')+'.';
+
+  if(icter) txt+=`\n${cap(icter)}.`;
+
+  // Alimentatie
+  if(alim==='naturală'){
+    txt+='\nAlimentație naturală (alăptat)';
+    if(ald) txt+=`, ${ald}`;
+    txt+='.';
+  } else if(alim==='cu formulă de lapte'){
+    txt+=`\nAlimentație cu formulă de lapte${ftp?' ('+ftp+')':''}.`;
+  } else if(alim==='mixtă'){
+    txt+='\nAlimentație mixtă (naturală și cu formulă de lapte)';
+    if(ald) txt+=`, alăptat ${ald}`;
+    if(ftp) txt+=`, formulă ${ftp}`;
+    txt+='.';
+  }
+
+  // Diversificare
+  if(dsel==='nu') txt+='\nDiversificare alimentară nedebetată.';
+  else if(dsel==='da'){
+    let dd=[];
+    if(dv) dd.push(`inițiată ${dv}`);
+    if(dp) dd.push(`debut cu ${dp}`);
+    if(dc) dd.push(`diversificare ${dc}`);
+    txt+='\nDiversificare'+(dd.length?' — '+dd.join(', '):'')+'.';
+  }
+
+  // Profilaxii
+  if(vitd){
+    if(vitd==='în curs de efectuare') txt+='\nProfilaxie de rahitism carențial în curs de efectuare.';
+    else if(vitd==='efectuată') txt+='\nProfilaxie de rahitism carențial efectuată.';
+    else if(vitd==='nu') txt+='\nNu primește vitamina D.';
+  }
+  if(anem){
+    if(anem==='în curs de efectuare') txt+='\nProfilaxia anemiei feriprive în curs de efectuare.';
+    else if(anem==='efectuată') txt+='\nProfilaxia anemiei feriprive efectuată.';
+    else if(anem==='nu se efectuează') txt+='\nNu efectuează profilaxia anemiei feriprive.';
+  }
+  if(vacc) txt+=`\n${cap(vacc)}.`;
+
+  // Dentitie
+  if(dentsel==='fără dentiție') txt+='\nFără erupție dentară.';
+  else if(dentsel==='aparută'){
+    txt+=`\nPrimă erupție dentară la vârsta de ${dentv||'?'} luni`;
+    if(dentv){
+      const m=parseInt(dentv);
+      if(m<6) txt+=' (precoce)';
+      else if(m<=12) txt+=' (în limite normale)';
+      else txt+=' (tardivă)';
+    }
+    txt+='.';
+  }
+
+  // Dezvoltare psihomotorie
+  if(dezv){
+    txt+=`\nDezvoltare psiho-motorie ${dezv}`;
+    let et=[];
+    if(dcap) et.push(`a ținut capul la ${dcap} luni`);
+    if(dsez) et.push(`a stat în șezut la ${dsez} luni`);
+    if(dmers) et.push(`a mers la ${dmers} luni`);
+    if(dcuv) et.push(`a spus primele cuvinte la ${dcuv} luni`);
+    if(et.length) txt+=` (${et.join(', ')})`;
+    txt+='.';
+  }
+  return txt;
+}
+
+function genAPP(){
+  const alg=vv('alergii'), ald=vv('alergii_det');
+  const int2=vv('internari'), intd=vv('internari_det');
+  const ber=vv('boli_eruptive'), bert=ts('boli_er_tag');
+  const inf=vv('inf_resp'), appg=vv('app_general'), appd=vv('app_det');
+  let parts=[];
+  if(alg==='nu prezintă alergii cunoscute') parts.push('nu prezintă alergii cunoscute');
+  else if(alg==='alergic') parts.push(`alergie la ${ald||'nedeclasat'}`);
+  if(int2==='nu a mai fost internat anterior') parts.push('nu a mai fost internat anterior');
+  else if(int2==='internat anterior') parts.push(`internat anterior — ${intd||'motiv nedeclasat'}`);
+  if(ber==='neagă boli eruptive') parts.push('neagă boli eruptive');
+  else if(ber==='da' && bert) parts.push(`boli eruptive: ${bert}`);
+  if(inf) parts.push(inf);
+  if(appg==='neagă antecedente patologice semnificative') parts.push('neagă alte antecedente patologice semnificative');
+  else if(appg==='prezente') parts.push(appd||'afecțiuni prezente');
+  // Return empty if no fields filled — never return "APP — neagă." automatically
+  return parts.length ? 'APP — '+parts.join('; ')+'.' : '';
+}
+
+function genCVM(){
+  const lt=vv('locuinta_tip'), ur=vv('urban_rural');
+  const np=steppers.nr_persoane, nc=steppers.nr_camere;
+  const inc=vv('incalzire'), apa=vv('apa'), apf=vv('apa_formula');
+  const an=vv('animale'), at=vv('animale_tip'), ad=vv('animale_dep');
+  const fum=vv('fumatori'), ft=ts('fumatori_tag');
+  const col=vv('colectivitate'), adp=vv('adaptare'), pls=vv('place_scoala'), prt=vv('prieteni');
+
+  let txt='';
+  if(lt||ur){
+    txt+=`Familia locuiește ${lt?'la '+lt:''}${ur?', mediu '+ur:''}`;
+    txt+=`, ${np} persoane în ${nc} camere.`;
+  }
+  let cond=[];
+  if(inc) cond.push(`încălzire ${inc}`);
+  if(apa) cond.push(`apă ${apa}`);
+  if(cond.length) txt+='\n'+cap(cond.join(', '))+'.';
+  if(apf==='da, cu apă îmbuteliată') txt+='\nFormula preparată cu apă îmbuteliată.';
+  else if(apf==='nu, cu apă de la robinet') txt+='\nFormula preparată cu apă de la robinet.';
+  if(an==='nu există animale în locuință') txt+='\nFără animale de companie în locuință.';
+  else if(an==='da'){ txt+=`\nAnimal de companie: ${at||'nedeclasat'}`; if(ad) txt+=`, ${ad}`; txt+='.'; }
+  if(fum==='nu există fumători în locuință') txt+='\nMediu fără fumat în locuință.';
+  else if(fum==='da'){ txt+=`\nExpunere la fumat pasiv${ft?' ('+ft+')':''}.`; }
+  if(col==='nu este integrat în colectivitate') txt+='\nNu este integrat în colectivitate.';
+  else if(col){
+    txt+=`\n${cap(col)}`;
+    if(adp) txt+=`, ${adp}`;
+    if(pls) txt+=`; ${pls}`;
+    if(prt) txt+=`; ${prt}`;
+    txt+='.';
+  }
+  return txt;
+}
+
+// ============= MAIN RENDER =============
+const LABELS = ['Identificare pacient','Istoricul Bolii','AHC','APF','APP','CVM'];
+
+function render(){
+  let html='';
+  // patient ID line first
+  const pt = genPatient();
+  if(pt){
+    html+=`<div class="bottom-sec-label">${LABELS[0]}</div>`;
+    html+=`<div class="bottom-result-text" style="font-style:normal;">${esc(pt)}</div>`;
+  }
+  // then all sections
+  const GENS2 = [genHB, genAHC, genAPF, genAPP, genCVM];
+  GENS2.forEach((fn,i)=>{
+    const txt=fn();
+    if(txt && txt.trim()){
+      html+=`<div class="bottom-sec-label">${LABELS[i+1]}</div>`;
+      html+=`<div class="bottom-result-text">${esc(txt)}</div>`;
+    }
+  });
+  if(!html) html='<div class="bottom-result-text" style="color:var(--muted);font-style:normal;font-size:.8rem;">Completați câmpurile — formularea apare aici.</div>';
+  document.getElementById('bottom-content').innerHTML=html;
+  // Scroll to bottom in bar if visible
+  if(typeof barState !== 'undefined' && barState !== 'closed'){
+    bottomScrollToEnd && bottomScrollToEnd();
+  }
+  updateProgress();
+}
+
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function updateProgress(){
+  // Count filled fields: vals entries with real values + tag arrays with items
+  const vCount = Object.keys(vals).filter(k=>{
+    const v = vals[k];
+    return v !== '' && v !== undefined && v !== null && !k.endsWith('_touched');
+  }).length;
+  const tCount = Object.keys(tags).filter(k=>tags[k]&&tags[k].length>0).length;
+  const total = 35; // approximate total meaningful fields
+  const pct = Math.min(100, Math.round((vCount + tCount) / total * 100));
+  document.getElementById('prog').style.width = pct + '%';
+}
+
+// ============= BOTTOM BAR =============
+// States: 'closed' | 'open' | 'peek'
+// closed  = height 0, arrow ▼
+// open    = height ~200px (or dragged), arrow ▲
+// peek    = height PEEK_H (last few lines visible), arrow ▲, triggered by page scroll
+// Tapping the bar header:
+//   closed → open
+//   open   → closed
+//   peek   → open  (re-expand)
+
+const BAR_OPEN_H  = 200; // default expanded height px
+const PEEK_H      = 72;  // mini height on scroll — ~3 lines
+const SNAP_CLOSE  = 30;  // if dragged below this, close completely
+
+let barState = 'closed'; // 'closed' | 'open' | 'peek'
+let barFullH  = BAR_OPEN_H; // remembers last full height for re-expand
+
+function applyBarHeight(h, animate){
+  const body = document.getElementById('bottom-body');
+  body.style.transition = animate ? 'height .22s ease' : 'none';
+  body.style.height = Math.max(0, h) + 'px';
+  // Update padding so page content isn't hidden behind bar
+  const totalBarH = h + 40; // 40 = toggle header height
+  document.body.style.paddingBottom = Math.max(44, totalBarH) + 'px';
+}
+
+function setBarState(state, h, animate){
+  barState = state;
+  const arrow = document.getElementById('toggle-arrow');
+  if(state === 'closed'){
+    applyBarHeight(0, animate !== false);
+    arrow.textContent = '▼';
+  } else if(state === 'open'){
+    if(h !== undefined) barFullH = h;
+    applyBarHeight(barFullH, animate !== false);
+    arrow.textContent = '▲';
+    // Scroll to bottom after animation
+    setTimeout(()=>{
+      const body = document.getElementById('bottom-body');
+      body.scrollTop = body.scrollHeight;
+    }, animate !== false ? 240 : 0);
+  } else if(state === 'peek'){
+    applyBarHeight(PEEK_H, animate !== false);
+    arrow.textContent = '▲';
+    // Show last lines
+    setTimeout(()=>{
+      const body = document.getElementById('bottom-body');
+      body.scrollTop = body.scrollHeight;
+    }, animate !== false ? 240 : 0);
+  }
+}
+
+function toggleBarFromTap(){
+  if(barState === 'closed'){
+    setBarState('open');
+  } else if(barState === 'open'){
+    setBarState('closed');
+  } else if(barState === 'peek'){
+    setBarState('open'); // re-expand from peek
+  }
+}
+
+// Page scroll → peek (only if currently open)
+window.addEventListener('scroll', ()=>{
+  if(barState === 'open'){
+    setBarState('peek', undefined, true);
+  }
+}, {passive:true});
+
+// Drag-to-resize + tap on the toggle bar
+(function(){
+  const toggle = document.getElementById('bottom-toggle');
+  if(!toggle) return;
+
+  let startY = 0, startH = 0, dragging = false;
+
+  if(window.PointerEvent){
+    toggle.addEventListener('pointerdown', function(e){
+      if(e.pointerType === 'mouse' && e.button !== 0) return;
+      toggle.setPointerCapture(e.pointerId);
+      startY = e.clientY;
+      startH = document.getElementById('bottom-body').offsetHeight;
+      dragging = false;
+      document.getElementById('bottom-body').style.transition = 'none';
+      e.preventDefault();
+    });
+
+    toggle.addEventListener('pointermove', function(e){
+      if(!toggle.hasPointerCapture(e.pointerId)) return;
+      const dy = startY - e.clientY; // drag up = positive = bigger
+      if(Math.abs(dy) > 6) dragging = true;
+      if(!dragging) return;
+      const newH = Math.max(0, startH + dy);
+      document.getElementById('bottom-body').style.height = newH + 'px';
+      document.getElementById('toggle-arrow').textContent = newH > 10 ? '▲' : '▼';
+      e.preventDefault();
+    });
+
+    toggle.addEventListener('pointerup', function(e){
+      if(!toggle.hasPointerCapture(e.pointerId)) return;
+      toggle.releasePointerCapture(e.pointerId);
+      document.getElementById('bottom-body').style.transition = 'height .22s ease';
+
+      if(!dragging){
+        toggleBarFromTap();
+      } else {
+        const h = document.getElementById('bottom-body').offsetHeight;
+        if(h <= SNAP_CLOSE){
+          setBarState('closed', undefined, true);
+        } else {
+          barFullH = h;
+          barState = 'open';
+          document.getElementById('toggle-arrow').textContent = '▲';
+          document.body.style.paddingBottom = (h + 40) + 'px';
+        }
+      }
+      dragging = false;
+      e.preventDefault();
+    });
+
+    toggle.addEventListener('pointercancel', function(){
+      dragging = false;
+      document.getElementById('bottom-body').style.transition = 'height .22s ease';
+    });
+
+  } else {
+    // Touch fallback for older iOS
+    let touchId = null;
+    toggle.addEventListener('touchstart', function(e){
+      const t = e.changedTouches[0];
+      touchId = t.identifier;
+      startY = t.clientY;
+      startH = document.getElementById('bottom-body').offsetHeight;
+      dragging = false;
+      document.getElementById('bottom-body').style.transition = 'none';
+    }, {passive:true});
+
+    toggle.addEventListener('touchmove', function(e){
+      const t = [...e.changedTouches].find(x=>x.identifier===touchId);
+      if(!t) return;
+      const dy = startY - t.clientY;
+      if(Math.abs(dy) > 6) dragging = true;
+      if(!dragging) return;
+      const newH = Math.max(0, startH + dy);
+      document.getElementById('bottom-body').style.height = newH + 'px';
+      document.getElementById('toggle-arrow').textContent = newH > 10 ? '▲' : '▼';
+      e.preventDefault();
+    }, {passive:false});
+
+    toggle.addEventListener('touchend', function(e){
+      const t = [...e.changedTouches].find(x=>x.identifier===touchId);
+      if(!t) return;
+      touchId = null;
+      document.getElementById('bottom-body').style.transition = 'height .22s ease';
+      if(!dragging){
+        toggleBarFromTap();
+      } else {
+        const h = document.getElementById('bottom-body').offsetHeight;
+        if(h <= SNAP_CLOSE){
+          setBarState('closed', undefined, true);
+        } else {
+          barFullH = h;
+          barState = 'open';
+          document.getElementById('toggle-arrow').textContent = '▲';
+          document.body.style.paddingBottom = (h + 40) + 'px';
+        }
+      }
+      dragging = false;
+    }, {passive:true});
+  }
+})();
+
+// Expose for render() scroll-to-bottom after new content
+function bottomScrollToEnd(){
+  if(barState !== 'closed'){
+    const body = document.getElementById('bottom-body');
+    body.scrollTop = body.scrollHeight;
+  }
+}
+
+// ============= LOCALSTORAGE PERSISTENCE =============
+const STORAGE_KEY = 'anamneza_ped_v1';
+
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      vals, tags, steppers, curSec
+    }));
+  } catch(e){ /* quota exceeded, ignore */ }
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    Object.assign(vals, s.vals || {});
+    Object.assign(tags, s.tags || {});
+    Object.keys(steppers).forEach(k=>{
+      if(s.steppers && s.steppers[k] !== undefined) steppers[k] = s.steppers[k];
+    });
+    if(typeof s.curSec === 'number') curSec = s.curSec;
+    return true;
+  } catch(e){ return false; }
+}
+
+function resetAll(){
+  if(!confirm('Ștergi toate datele introduse? Această acțiune nu poate fi anulată.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  // Clear all vals and tags
+  Object.keys(vals).forEach(k=>delete vals[k]);
+  Object.keys(tags).forEach(k=>delete tags[k]);
+  // Reset steppers to defaults
+  Object.assign(steppers, {gestatie:1,nasteri:1,avorturi_nr:1,rang:1,nr_persoane:3,nr_camere:2});
+  Object.keys(steppers).forEach(k=>{const el=document.getElementById(k+'-val');if(el) el.textContent=steppers[k];});
+  // Reset all inputs to empty
+  document.querySelectorAll('.q-input').forEach(el=>el.value='');
+  // Deselect all choice buttons
+  document.querySelectorAll('.choice-btn.sel').forEach(b=>b.classList.remove('sel'));
+  // Hide all conditional sections
+  ['mama_boala','tata_boala','avorturi-cnt','boli_familie_wrap','comp_s_det','alaptat-dur',
+   'formula-dur','diversif-det','dent-varsta-wrap','dezv-etape','alergii-det','internari-det',
+   'boli-er-list','app-det','animale-det','fumatori-cine','col-adapt','apgar-inp','trat-det']
+    .forEach(id=>hideEl(id));
+  // Reset imc display and hints
+  document.getElementById('imc-result').innerHTML='';
+  document.getElementById('age-group-label').textContent='';
+  document.getElementById('ga-label').textContent='';
+  document.getElementById('sga-label').textContent='';
+  document.getElementById('dent-hint').textContent='';
+  // Reset final panel
+  document.getElementById('final-panel').classList.remove('active');
+  // Go back to first section
+  goToSection(0);
+  render();
+}
+
+// ============= NAV =============
+function buildNav(){
+  document.getElementById('section-nav').innerHTML = SECS.map((s,i)=>
+    `<button class="section-pill ${i===0?'active':''}" id="pill-${i}" onclick="goToSection(${i})">${s}</button>`
+  ).join('');
+}
+function goToSection(n){
+  document.querySelectorAll('.section-block').forEach((el,i)=>el.classList.toggle('active',i===n));
+  document.querySelectorAll('.section-pill').forEach((el,i)=>{
+    el.classList.remove('active','done');
+    if(i<n) el.classList.add('done');
+    if(i===n) el.classList.add('active');
+  });
+  curSec=n;
+  document.getElementById('final-panel').classList.remove('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  render();
+  saveState();
+}
+function nextSection(n){ if(n<SECS.length-1) goToSection(n+1); }
+function prevSection(n){ if(n>0) goToSection(n-1); }
+
+// ============= FINAL =============
+function showFinal(){
+  const pt = genPatient();
+  const patEl = document.getElementById('final-patient');
+  const patSec = document.getElementById('final-patient-section');
+  if(pt){ patEl.textContent=pt; patSec.style.display=''; }
+  else { patSec.style.display='none'; }
+  document.getElementById('final-hb').textContent  = genHB();
+  document.getElementById('final-ahc').textContent = genAHC();
+  document.getElementById('final-apf').textContent = genAPF();
+  document.getElementById('final-app').textContent = genAPP();
+  document.getElementById('final-cvm').textContent = genCVM();
+  document.getElementById('final-panel').classList.add('active');
+  document.querySelectorAll('.section-pill').forEach(p=>{p.classList.remove('active');p.classList.add('done');});
+  setTimeout(()=>document.getElementById('final-panel').scrollIntoView({behavior:'smooth'}),100);
+}
+
+// ============= RESTORE UI from saved state =============
+// Maps val keys to their input element ids (for text/number inputs)
+const VAL_TO_INPUT = {
+  copil_prenume: null, // handled by text input oninput - need querySelector
+  copil_ani: 'inp-ani', copil_luni: 'inp-luni',
+  greutate_act: null, inaltime_act: null,
+  motiv: null, debut_nr: null,
+  antecedente_cunoscute: null, trat_det_val: null,
+  mama_varsta: null, tata_varsta: null,
+  mama_boala_text: 'mama_boala', mama_prof: null, tata_boala_text: 'tata_boala', tata_prof: null,
+  boli_familie_det: null,
+  saptamani_val: 'saptamani', greutate_val: 'greutate',
+  zile_mat: null, comp_sarcina_altele: null,
+  formula_tip: null, dent_varsta: null,
+  dezv_cap: null, dezv_sezut: null, dezv_mers: null, dezv_cuvinte: null,
+  alergii_det: 'alergii-det', internari_det: 'internari-det', app_det: 'app-det',
+  animale_tip: null,
+  avort_saptamani: null,
+};
+
+// Conditional panels to show based on val key + trigger val
+const CONDITIONALS = [
+  { key:'mama_sanatate',   val:'boli cronice',              show:'mama_boala' },
+  { key:'tata_sanatate',   val:'boli cronice',              show:'tata_boala' },
+  { key:'avorturi',        val:'da',                        show:'avorturi-cnt' },
+  { key:'boli_familie',    val:'prezente',                  show:'boli_familie_wrap' },
+  { key:'comp_sarcina_sel',val:'da',                        show:'comp_s_det' },
+  { key:'alimentatie',     val:'naturală',                  show:'alaptat-dur' },
+  { key:'alimentatie',     val:'cu formulă de lapte',       show:'formula-dur' },
+  { key:'alimentatie',     val:'mixtă',                     show:'alaptat-dur' },
+  { key:'alimentatie',     val:'mixtă',                     show:'formula-dur' },
+  { key:'diversif_sel',    val:'da',                        show:'diversif-det' },
+  { key:'dent_sel',        val:'aparută',                   show:'dent-varsta-wrap' },
+  { key:'dezv_general',    val:null,                        show:'dezv-etape' }, // any val
+  { key:'alergii',         val:'alergic',                   show:'alergii-det' },
+  { key:'internari',       val:'internat anterior',         show:'internari-det' },
+  { key:'boli_eruptive',   val:'da',                        show:'boli-er-list' },
+  { key:'app_general',     val:'prezente',                  show:'app-det' },
+  { key:'animale',         val:'da',                        show:'animale-det' },
+  { key:'fumatori',        val:'da',                        show:'fumatori-cine' },
+  { key:'colectivitate',   val:null,                        show:'col-adapt',   notVal:'nu este integrat în colectivitate' },
+  { key:'trat_ambulator',  val:'da',                        show:'trat-det' },
+];
+
+function restoreUI(){
+  // 1. Restore stepper displays
+  Object.keys(steppers).forEach(k=>{
+    const el=document.getElementById(k+'-val');
+    if(el) el.textContent=steppers[k];
+  });
+
+  // 2. Restore text/number inputs by querying all q-inputs and matching oninput attribute
+  document.querySelectorAll('.q-input').forEach(inp=>{
+    const oi = inp.getAttribute('oninput')||'';
+    // Extract key from setVal('key', ...) pattern
+    const m = oi.match(/setVal\('([^']+)'/);
+    if(m){
+      const k = m[1];
+      if(vals[k] !== undefined && vals[k] !== '') inp.value = vals[k];
+    }
+    // Special: handleAgeInput patterns
+    if(oi.includes("handleAgeInput('ani'") && vals.copil_ani !== undefined) inp.value = vals.copil_ani;
+    if(oi.includes("handleAgeInput('luni'") && vals.copil_luni !== undefined) inp.value = vals.copil_luni;
+  });
+
+  // 3. Re-select choice buttons
+  document.querySelectorAll('.choices').forEach(group=>{
+    group.querySelectorAll('.choice-btn').forEach(btn=>{
+      const oi = btn.getAttribute('onclick')||'';
+      // Match toggle1(this,'key','value') or toggleM(this,'key','value')
+      const m1 = oi.match(/toggle1\(this,'([^']+)','([^']+)'\)/);
+      if(m1 && vals[m1[1]] === m1[2]) btn.classList.add('sel');
+      const mM = oi.match(/toggleM\(this,'([^']+)','([^']+)'\)/);
+      if(mM && tags[mM[1]] && tags[mM[1]].includes(mM[2])) btn.classList.add('sel');
+    });
+  });
+
+  // 4. Show/hide conditionals
+  CONDITIONALS.forEach(c=>{
+    const v = vals[c.key];
+    let show = false;
+    if(c.notVal) show = v && v !== c.notVal;
+    else if(c.val === null) show = !!v;
+    else show = v === c.val;
+    if(show) showEl(c.show);
+  });
+
+  // 5. Recalculate hints
+  if(vals.saptamani_val) autoCalcGA();
+  if(vals.greutate_val) calcSGA();
+  if(vals.copil_ani !== undefined || vals.copil_luni !== undefined){ calcIMC(); detectAgeGroup(); }
+  if(vals.dent_varsta) showDentHint(vals.dent_varsta);
+}
+
+// ============= INIT =============
+buildNav();
+const hadSaved = loadState();
+if(hadSaved){
+  restoreUI();
+  goToSection(typeof curSec==='number' ? curSec : 0);
+} else {
+  Object.keys(steppers).forEach(k=>{const el=document.getElementById(k+'-val');if(el) el.textContent=steppers[k];});
+}
+render();
+</script>
+</body>
+</html>
